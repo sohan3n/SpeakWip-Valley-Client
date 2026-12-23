@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/providers/AuthProvider";
@@ -73,9 +73,12 @@ function VerifyEmailContent() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">{message}</p>
-          <Button asChild className="w-full">
-            <Link href="/login">Continue to Sign In</Link>
-          </Button>
+          <Link
+            href="/login"
+            className={buttonVariants({ className: "w-full" })}
+          >
+            Continue to Sign In
+          </Link>
         </CardContent>
       </Card>
     </main>

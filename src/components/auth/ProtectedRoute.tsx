@@ -46,4 +46,4 @@ export function ProtectedRoute({
   }
 
   return <>{children}</>;
-}s
+}

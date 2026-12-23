@@ -33,6 +33,15 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Close menus on route change — reset conditionally during render instead of
+  // in an effect (https://react.dev/reference/react/useState#storing-information-from-previous-renders)
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setMenuOpen(false);
+    setMobileOpen(false);
+  }
+
   // Close profile dropdown when clicking outside
   useEffect(() => {
     function handleOutsideClick(e: MouseEvent) {
@@ -46,12 +55,6 @@ export function Navbar() {
     document.addEventListener("mousedown", handleOutsideClick);
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
-
-  // Close menus on route change
-  useEffect(() => {
-    setMenuOpen(false);
-    setMobileOpen(false);
-  }, [pathname]);
 
   // Dashboard routes use a Sidebar-Only layout (no public top navbar)
   if (pathname?.startsWith("/dashboard")) {

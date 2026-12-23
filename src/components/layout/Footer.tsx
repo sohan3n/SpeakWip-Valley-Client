@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { BookOpen, MapPin } from "lucide-react";
+
+// Client reads the live year; the prerendered HTML uses a static fallback so
+// Next.js never sees new Date() during prerender (no setState-in-effect either).
+const emptySubscribe = () => () => {};
+const getYear = () => new Date().getFullYear();
+const getServerYear = () => 2026;
 
 export function Footer() {
   const pathname = usePathname();
-  const [year, setYear] = useState(2026);
-
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+  const year = useSyncExternalStore(emptySubscribe, getYear, getServerYear);
 
   if (pathname?.startsWith("/dashboard")) {
     return null;

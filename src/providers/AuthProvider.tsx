@@ -28,22 +28,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const refreshUser = useCallback(async () => {
+  // Data-only fetch — no setState, so the mount effect below stays clean.
+  const fetchUser = useCallback(async (): Promise<AuthUser | null> => {
     try {
       const data = await apiFetch<{ success: boolean; user: AuthUser }>(
         "/api/auth/me"
       );
-      setUser(data.user);
+      return data.user;
     } catch {
-      setUser(null);
-    } finally {
-      setIsLoading(false);
+      return null;
     }
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    setUser(await fetchUser());
+    setIsLoading(false);
+  }, [fetchUser]);
+
+  // Mirror refreshUser on mount; state updates happen in the async callback
+  // (after the await), never synchronously inside the effect.
   useEffect(() => {
-    refreshUser();
-  }, [refreshUser]);
+    let active = true;
+    fetchUser().then((nextUser) => {
+      if (!active) return;
+      setUser(nextUser);
+      setIsLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchUser]);
 
   const logout = useCallback(async () => {
     try {

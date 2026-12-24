@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/providers/ThemeProvider";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import SpeakingTutorWidget from "@/components/speaking/SpeakingTutorWidget";
 import "./globals.css";
 
 const inter = Inter({
@@ -45,8 +46,9 @@ export default function RootLayout({
               <div className="flex-1">{children}</div>
               <Footer />
             </div>
+            <SpeakingTutorWidget />
+            <Toaster position="bottom-right" richColors closeButton />
           </AuthProvider>
-          <Toaster position="bottom-right" richColors closeButton />
         </ThemeProvider>
       </body>
     </html>

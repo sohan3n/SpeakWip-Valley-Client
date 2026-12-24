@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 function PaymentSuccessContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
-  const tranId = searchParams.get("tran_id");
+  const tranId = searchParams.get("tran_id") || searchParams.get("tranId");
 
   const [status, setStatus] = useState<"verifying" | "success" | "error">(
     sessionId ? "verifying" : "success"
@@ -23,9 +23,10 @@ function PaymentSuccessContent() {
   useEffect(() => {
     if (!sessionId) return;
     let active = true;
-    apiRequest<{ message?: string }>(
-      `/api/payments/stripe/verify?session_id=${encodeURIComponent(sessionId)}`
-    )
+    apiRequest<{ message?: string }>("/api/payments/stripe/verify", {
+      method: "POST",
+      body: JSON.stringify({ sessionId }),
+    })
       .then((res) => {
         if (!active) return;
         setStatus("success");

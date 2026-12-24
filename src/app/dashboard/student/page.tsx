@@ -120,10 +120,10 @@ export default function StudentDashboardPage() {
                     <td className="py-3 pr-4 font-medium text-foreground">
                       {item.type === "tools_pass"
                         ? "Tools-Only Pass"
-                        : item.course?.title || "Course"}
+                        : item.courseId?.title || "Course"}
                     </td>
                     <td className="py-3 pr-4 capitalize text-muted-foreground">
-                      {item.provider}
+                      {item.paymentMethod}
                     </td>
                     <td className="py-3 pr-4 text-foreground">
                       {item.currency === "BDT" ? `৳${item.amount}` : `$${item.amount}`}{" "}

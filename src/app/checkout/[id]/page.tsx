@@ -52,21 +52,18 @@ function CheckoutContent() {
   const startPayment = async (provider: "sslcommerz" | "stripe") => {
     try {
       setPayingWith(provider);
-      const endpoint =
-        provider === "stripe"
-          ? "/api/payments/stripe/checkout"
-          : "/api/payments/sslcommerz/init";
+      const endpoint = "/api/payments/initiate";
 
       const payload = isToolsPass
-        ? { type: "tools_pass" }
-        : { type: "course", courseId: id };
+        ? { type: "tools_pass", paymentMethod: provider }
+        : { type: "course", courseId: id, paymentMethod: provider };
 
-      const res = await apiRequest<{ url?: string; gatewayUrl?: string }>(endpoint, {
+      const res = await apiRequest<{ paymentUrl?: string }>(endpoint, {
         method: "POST",
         body: JSON.stringify(payload),
       });
 
-      const redirectUrl = res.url || res.gatewayUrl;
+      const redirectUrl = res.paymentUrl;
       if (!redirectUrl) {
         throw new Error("Payment gateway did not return a checkout URL.");
       }

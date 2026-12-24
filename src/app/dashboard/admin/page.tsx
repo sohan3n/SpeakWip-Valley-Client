@@ -59,7 +59,7 @@ function AdminContent() {
       const [uRes, cRes, pRes] = await Promise.allSettled([
         apiRequest<{ users?: ManagedUser[]; data?: ManagedUser[] }>("/api/users"),
         apiRequest<{ codes?: AccessCodeItem[]; accessCodes?: AccessCodeItem[]; data?: AccessCodeItem[] }>("/api/access-codes"),
-        apiRequest<{ enrollments?: EnrollmentItem[]; data?: EnrollmentItem[] }>("/api/enrollments"),
+        apiRequest<{ enrollments?: EnrollmentItem[]; data?: EnrollmentItem[] }>("/api/enrollments/all"),
       ]);
       if (uRes.status === "fulfilled")
         setUsers(uRes.value.users || uRes.value.data || []);
@@ -109,9 +109,9 @@ function AdminContent() {
     }
   };
 
-  const handleToggleBlock = async (u: ManagedUser) => {
+  const handleToggleBlock = async (userId: string, u: ManagedUser) => {
     try {
-      await apiRequest(`/api/users/${u._id}/block`, {
+      await apiRequest(`/api/users/${userId}/block`, {
         method: "PATCH",
         body: JSON.stringify({ isBlocked: !u.isBlocked }),
       });
@@ -122,9 +122,9 @@ function AdminContent() {
     }
   };
 
-  const handleToggleTools = async (u: ManagedUser) => {
+  const handleToggleTools = async (userId: string, u: ManagedUser) => {
     try {
-      await apiRequest(`/api/users/${u._id}/tools-access`, {
+      await apiRequest(`/api/users/${userId}/tools-access`, {
         method: "PATCH",
         body: JSON.stringify({ hasToolsAccess: !u.hasToolsAccess }),
       });
@@ -264,10 +264,20 @@ function AdminContent() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {users.map((u) => {
+              {users.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="py-8 text-center text-sm text-muted-foreground"
+                  >
+                    No users found.
+                  </td>
+                </tr>
+              ) : users.map((u) => {
+                const userId = u._id || u.id || "";
                 const isSelf = currentAdmin?.email === u.email;
                 return (
-                  <tr key={u._id}>
+                  <tr key={userId || u.email}>
                     <td className="py-3 pr-4">
                       <p className="font-medium">{u.name}</p>
                       <p className="text-xs text-muted-foreground">{u.email}</p>
@@ -276,7 +286,7 @@ function AdminContent() {
                       <select
                         value={u.role}
                         disabled={isSelf}
-                        onChange={(e) => handleRoleChange(u._id, e.target.value)}
+                        onChange={(e) => handleRoleChange(userId, e.target.value)}
                         className="rounded-md border border-border bg-background px-2 py-1 text-xs disabled:opacity-50"
                       >
                         <option value="student">student</option>
@@ -288,7 +298,7 @@ function AdminContent() {
                       <Button
                         variant={u.hasToolsAccess ? "default" : "outline"}
                         size="sm"
-                        onClick={() => handleToggleTools(u)}
+                        onClick={() => handleToggleTools(userId, u)}
                       >
                         {u.hasToolsAccess ? (
                           <Unlock className="mr-1.5 h-3.5 w-3.5" />
@@ -314,7 +324,7 @@ function AdminContent() {
                         variant="outline"
                         size="sm"
                         disabled={isSelf}
-                        onClick={() => handleToggleBlock(u)}
+                        onClick={() => handleToggleBlock(userId, u)}
                       >
                         <Ban className="mr-1.5 h-3.5 w-3.5" />
                         {u.isBlocked ? "Unblock" : "Block"}
@@ -376,7 +386,16 @@ function AdminContent() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {codes.map((c) => (
+                {codes.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-8 text-center text-sm text-muted-foreground"
+                    >
+                      No access codes yet. Generate your first code above.
+                    </td>
+                  </tr>
+                ) : codes.map((c) => (
                   <tr key={c._id}>
                     <td className="py-3 pr-4 font-mono font-semibold">{c.code}</td>
                     <td className="py-3 pr-4 text-muted-foreground">{c.label || "—"}</td>
@@ -418,19 +437,28 @@ function AdminContent() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {payments.map((p) => (
+              {payments.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="py-8 text-center text-sm text-muted-foreground"
+                  >
+                    No payments yet.
+                  </td>
+                </tr>
+              ) : payments.map((p) => (
                 <tr key={p._id}>
                   <td className="py-3 pr-4">
-                    <p className="font-medium">{p.user?.name || "—"}</p>
-                    <p className="text-xs text-muted-foreground">{p.user?.email}</p>
+                    <p className="font-medium">{p.studentId?.name || "—"}</p>
+                    <p className="text-xs text-muted-foreground">{p.studentId?.email}</p>
                   </td>
                   <td className="py-3 pr-4">
                     {p.type === "tools_pass"
                       ? "Tools-Only Pass"
-                      : p.course?.title || "Course"}
+                      : p.courseId?.title || "Course"}
                   </td>
                   <td className="py-3 pr-4 capitalize text-muted-foreground">
-                    {p.provider}
+                    {p.paymentMethod}
                   </td>
                   <td className="py-3 pr-4 font-medium">
                     {p.currency === "BDT" ? `৳${p.amount}` : `$${p.amount}`} {p.currency}

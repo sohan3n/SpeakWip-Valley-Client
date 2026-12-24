@@ -54,7 +54,7 @@ function InstructorContent() {
       const [cRes, rRes, eRes] = await Promise.allSettled([
         apiRequest<{ courses?: CourseItem[]; data?: CourseItem[] }>("/api/courses?limit=50"),
         apiRequest<{ resources?: ResourceItem[]; data?: ResourceItem[] }>("/api/resources"),
-        apiRequest<{ enrollments?: EnrollmentItem[]; data?: EnrollmentItem[] }>("/api/enrollments"),
+        apiRequest<{ enrollments?: EnrollmentItem[]; data?: EnrollmentItem[] }>("/api/enrollments/instructor"),
       ]);
       if (cRes.status === "fulfilled")
         setCourses(cRes.value.courses || cRes.value.data || []);
@@ -294,7 +294,16 @@ function InstructorContent() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {courses.map((c) => (
+                {courses.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-8 text-center text-sm text-muted-foreground"
+                    >
+                      No courses yet. Create your first course above.
+                    </td>
+                  </tr>
+                ) : courses.map((c) => (
                   <tr key={c._id}>
                     <td className="py-3 pr-4 font-medium">{c.title}</td>
                     <td className="py-3 pr-4 text-muted-foreground">
@@ -375,7 +384,16 @@ function InstructorContent() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {resources.map((r) => (
+                {resources.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={3}
+                      className="py-8 text-center text-sm text-muted-foreground"
+                    >
+                      No resources yet. Add your first resource above.
+                    </td>
+                  </tr>
+                ) : resources.map((r) => (
                   <tr key={r._id}>
                     <td className="py-3 pr-4 font-medium">{r.title}</td>
                     <td className="py-3 pr-4 text-muted-foreground">{r.type}</td>
@@ -406,16 +424,25 @@ function InstructorContent() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {enrollments.map((en) => (
+              {enrollments.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={4}
+                    className="py-8 text-center text-sm text-muted-foreground"
+                  >
+                    No enrollments yet. They will appear once students enroll.
+                  </td>
+                </tr>
+              ) : enrollments.map((en) => (
                 <tr key={en._id}>
                   <td className="py-3 pr-4">
-                    <p className="font-medium">{en.user?.name || "Student"}</p>
-                    <p className="text-xs text-muted-foreground">{en.user?.email}</p>
+                    <p className="font-medium">{en.studentId?.name || "Student"}</p>
+                    <p className="text-xs text-muted-foreground">{en.studentId?.email}</p>
                   </td>
                   <td className="py-3 pr-4">
                     {en.type === "tools_pass"
                       ? "Tools-Only Pass"
-                      : en.course?.title || "Course"}
+                      : en.courseId?.title || "Course"}
                   </td>
                   <td className="py-3 pr-4">
                     <StatusBadge status={en.status} />

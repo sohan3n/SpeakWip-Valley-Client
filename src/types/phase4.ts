@@ -9,14 +9,14 @@ export type PaymentProvider = "stripe" | "sslcommerz" | "manual";
 
 export interface EnrollmentItem {
   _id: string;
-  user?: {
+  studentId?: {
     _id: string;
     name: string;
     email: string;
     role?: string;
     avatar?: string;
   };
-  course?: {
+  courseId?: {
     _id: string;
     title: string;
     slug?: string;
@@ -28,7 +28,7 @@ export interface EnrollmentItem {
   type: "course" | "tools_pass";
   amount: number;
   currency: "BDT" | "USD";
-  provider: PaymentProvider;
+  paymentMethod: PaymentProvider;
   transactionId?: string;
   status: EnrollmentStatus;
   paidAt?: string;
@@ -47,7 +47,8 @@ export interface AccessCodeItem {
 }
 
 export interface ManagedUser {
-  _id: string;
+  id?: string;
+  _id?: string;
   name: string;
   email: string;
   role: "student" | "instructor" | "admin";

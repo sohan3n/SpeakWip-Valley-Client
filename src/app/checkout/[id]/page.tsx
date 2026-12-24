@@ -100,8 +100,8 @@ function CheckoutContent() {
   }
 
   const title = isToolsPass ? "Speakwip Valley Tools-Only Pass" : course!.title;
-  const priceBdt = isToolsPass ? 499 : course!.feeBdt;
-  const priceUsd = isToolsPass ? 5 : course!.feeUsd;
+  const priceBdt = isToolsPass ? 499 : course!.priceBDT;
+  const priceUsd = isToolsPass ? 5 : course!.priceUSD;
   const description = isToolsPass
     ? "Unlock AI Speaking Tutor, Reading Studio (Select-to-Translate), Writing Evaluator, and Smart Flashcards."
     : course!.description;

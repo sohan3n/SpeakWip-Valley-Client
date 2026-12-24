@@ -78,8 +78,8 @@ function InstructorContent() {
         method: "POST",
         body: JSON.stringify({
           ...courseForm,
-          feeBdt: Number(courseForm.feeBdt),
-          feeUsd: Number(courseForm.feeUsd),
+          priceBDT: Number(courseForm.feeBdt),
+          priceUSD: Number(courseForm.feeUsd),
           seatLimit: Number(courseForm.seatLimit),
         }),
       });
@@ -307,7 +307,7 @@ function InstructorContent() {
                   <tr key={c._id}>
                     <td className="py-3 pr-4 font-medium">{c.title}</td>
                     <td className="py-3 pr-4 text-muted-foreground">
-                      ৳{c.feeBdt} / ${c.feeUsd}
+                      ৳{c.priceBDT} / ${c.priceUSD}
                     </td>
                     <td className="py-3 pr-4 text-muted-foreground">{c.seatLimit}</td>
                     <td className="py-3 text-right">

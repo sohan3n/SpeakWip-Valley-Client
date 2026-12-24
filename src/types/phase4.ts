@@ -20,8 +20,8 @@ export interface EnrollmentItem {
     _id: string;
     title: string;
     slug?: string;
-    feeBdt?: number;
-    feeUsd?: number;
+    priceBDT?: number;
+    priceUSD?: number;
     category?: string;
     thumbnail?: string;
   } | null;
@@ -64,8 +64,8 @@ export interface CourseItem {
   title: string;
   description: string;
   category: string;
-  feeBdt: number;
-  feeUsd: number;
+  priceBDT: number;
+  priceUSD: number;
   seatLimit: number;
   enrolledCount?: number;
   duration?: string;
